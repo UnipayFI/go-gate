@@ -137,3 +137,58 @@ type OTCStableCoinOrderListItem struct {
 	CreateTimest int64           `json:"create_timest"`
 	CreateTime   string          `json:"create_time"`
 }
+
+// GetStableCoinOrderDetailService -- GET /api/v4/otc/stable_coin/order/detail (private)
+//
+// Returns the detail of a single online stablecoin OTC order by id (from the
+// stablecoin order list's data.lists[].id). Only online orders are supported.
+type GetStableCoinOrderDetailService struct {
+	c      *OTCClient
+	params map[string]string
+}
+
+func (c *OTCClient) NewGetStableCoinOrderDetailService(orderID int64) *GetStableCoinOrderDetailService {
+	return &GetStableCoinOrderDetailService{c: c, params: map[string]string{
+		"order_id": strconv.FormatInt(orderID, 10),
+	}}
+}
+
+func (s *GetStableCoinOrderDetailService) Do(ctx context.Context) (*OTCStableCoinOrderDetailResponse, error) {
+	req := request.Get(ctx, s.c, "/api/v4/otc/stable_coin/order/detail", s.params).WithSign()
+	return request.Do[OTCStableCoinOrderDetailResponse](req)
+}
+
+// OTCStableCoinOrderDetailResponse is the envelope returned by the stablecoin
+// order detail endpoint. Timestamp is the server Unix time in seconds.
+type OTCStableCoinOrderDetailResponse struct {
+	Code      int                      `json:"code"`
+	Message   string                   `json:"message"`
+	Data      OTCStableCoinOrderDetail `json:"data"`
+	Timestamp int64                    `json:"timestamp"`
+}
+
+// OTCStableCoinOrderDetail is a single online stablecoin OTC order. Unlike the
+// list endpoint's display values, pay_amount, get_amount, actual_get_amount and
+// rate are scaled by 10^8 (divide by 10^8 to recover the actual value).
+// paid_time, create_time and update_time are formatted "YYYY-MM-DD HH:mm:ss"
+// strings; nullable fields decode to zero values when null.
+type OTCStableCoinOrderDetail struct {
+	ID              int64           `json:"id"`
+	UID             int64           `json:"uid"`
+	TradeNo         string          `json:"trade_no"`
+	Source          string          `json:"source"`
+	PayCoin         string          `json:"pay_coin"`
+	GetCoin         string          `json:"get_coin"`
+	PayAmount       decimal.Decimal `json:"pay_amount"`
+	GetAmount       decimal.Decimal `json:"get_amount"`
+	ActualGetAmount decimal.Decimal `json:"actual_get_amount"`
+	Rate            decimal.Decimal `json:"rate"`
+	Status          string          `json:"status"`
+	TransferStatus  string          `json:"transfer_status"`
+	ClientOrderID   string          `json:"client_order_id"`
+	PaidTime        string          `json:"paid_time"`
+	CreateTime      string          `json:"create_time"`
+	UpdateTime      string          `json:"update_time"`
+	OrderType       string          `json:"order_type"`
+	OrderTypeText   string          `json:"order_type_text"`
+}

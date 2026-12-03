@@ -1,6 +1,7 @@
 package otc
 
 import (
+	"strconv"
 	"testing"
 
 	"github.com/UnipayFI/go-gate/v4/internal/testutil"
@@ -64,6 +65,35 @@ func TestOTC(t *testing.T) {
 		raw := testutil.FetchRawGet(t, c, cx, "/api/v4/otc/stable_coin/order/list",
 			map[string]string{"page_size": "2"}, true)
 		testutil.AssertCovers(t, "otc/stable_coin/order/list", raw, got)
+	})
+
+	t.Run("GetStableCoinOrderDetail", func(t *testing.T) {
+		c := testClient(t)
+		cx := testutil.Ctx(t)
+		if err := c.SyncServerTime(cx); err != nil {
+			t.Fatalf("sync time: %v", err)
+		}
+		list, err := c.NewListStableCoinOrdersService().SetPageSize(1).Do(cx)
+		if err != nil {
+			if testutil.Tolerable(t, "otc/stable_coin/order/list", err) {
+				return
+			}
+			t.Fatalf("list stablecoin orders: %v", err)
+		}
+		if len(list.Data.Lists) == 0 {
+			t.Skip("no stablecoin orders to fetch detail for")
+		}
+		orderID := list.Data.Lists[0].ID
+		got, err := c.NewGetStableCoinOrderDetailService(orderID).Do(cx)
+		if err != nil {
+			if testutil.Tolerable(t, "otc/stable_coin/order/detail", err) {
+				return
+			}
+			t.Fatalf("stablecoin order detail: %v", err)
+		}
+		raw := testutil.FetchRawGet(t, c, cx, "/api/v4/otc/stable_coin/order/detail",
+			map[string]string{"order_id": strconv.FormatInt(orderID, 10)}, true)
+		testutil.AssertCovers(t, "otc/stable_coin/order/detail", raw, got)
 	})
 
 	t.Run("GetOrderDetail", func(t *testing.T) {
