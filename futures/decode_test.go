@@ -50,3 +50,22 @@ func TestMicrosecondFields(t *testing.T) {
 		t.Errorf("my_trade: create_time_us=%s", mt.CreateTimeUs)
 	}
 }
+
+func TestCancelBatchResultDecode(t *testing.T) {
+	var res []FuturesCancelBatchResult
+	if err := common.JSONUnmarshal([]byte(`[
+		{"user_id":111,"id":"123456","contract":"BTC_USDT","succeeded":true,"message":""},
+		{"user_id":111,"id":"123457","succeeded":false,"message":"ORDER_NOT_FOUND"}
+	]`), &res); err != nil {
+		t.Fatal(err)
+	}
+	if len(res) != 2 {
+		t.Fatalf("len=%d, want 2", len(res))
+	}
+	if !res[0].Succeeded || res[0].Contract != "BTC_USDT" {
+		t.Errorf("res[0]=%+v, want succeeded=true contract=BTC_USDT", res[0])
+	}
+	if res[1].Succeeded || res[1].Contract != "" {
+		t.Errorf("res[1]=%+v, want succeeded=false contract=\"\"", res[1])
+	}
+}

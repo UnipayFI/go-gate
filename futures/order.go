@@ -781,9 +781,12 @@ type FuturesOrderBatchResult struct {
 
 // FuturesCancelBatchResult is one element of a batch_cancel_orders response. Unlike
 // batch create/amend, cancel returns a minimal shape whose id is a STRING.
+// Contract is the futures contract identifier on successful cancellations and
+// may be empty or omitted when cancellation fails.
 type FuturesCancelBatchResult struct {
 	UserID    int64  `json:"user_id"`
 	ID        string `json:"id"`
+	Contract  string `json:"contract"`
 	Succeeded bool   `json:"succeeded"`
 	Message   string `json:"message"`
 	Label     string `json:"label"`
