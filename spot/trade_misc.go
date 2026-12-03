@@ -119,6 +119,8 @@ func (s *ListSpotAccountBookService) SetType(bookType string) *ListSpotAccountBo
 }
 
 // SetCode filters by account change code. It takes priority over the type filter.
+// Known stock token dividend codes include "150401" (dividend debit) and
+// "150402" (dividend credit).
 func (s *ListSpotAccountBookService) SetCode(code string) *ListSpotAccountBookService {
 	s.params["code"] = code
 	return s
@@ -133,7 +135,9 @@ func (s *ListSpotAccountBookService) Do(ctx context.Context) ([]SpotAccountBook,
 	return *resp, nil
 }
 
-// SpotAccountBook is a single spot balance-change record.
+// SpotAccountBook is a single spot balance-change record. Code is Gate's asset
+// record code (e.g. "150401" for stock token dividend debit, "150402" for stock
+// token dividend credit).
 type SpotAccountBook struct {
 	ID       string          `json:"id"`
 	Time     time.Time       `json:"time,format:unixmilli"`
