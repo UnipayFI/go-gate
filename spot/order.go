@@ -38,6 +38,15 @@ func (s *CreateOrderService) SetPrice(price decimal.Decimal) *CreateOrderService
 	return s
 }
 
+// SetTradeBase sets the actual base currency of the order. Required when
+// placing an order on a unified base market, where the pair's trade_bases lists
+// the supported base currencies. Unified base markets support Spot accounts
+// only and do not support order amendments.
+func (s *CreateOrderService) SetTradeBase(tradeBase string) *CreateOrderService {
+	s.body["trade_base"] = tradeBase
+	return s
+}
+
 // SetTradeQuote sets the actual quote currency the order trades against. It is
 // only accepted in a unified market, where the pair's trade_quotes lists the
 // quote currencies on offer.
@@ -261,6 +270,14 @@ func (s *CancelOrdersService) SetCurrencyPair(currencyPair string) *CancelOrders
 // SetSide limits the cancellation to one side.
 func (s *CancelOrdersService) SetSide(side Side) *CancelOrdersService {
 	s.params["side"] = string(side)
+	return s
+}
+
+// SetTradeBase limits the cancellation to orders using that actual base
+// currency in a unified base market. When unset, every order matching the other
+// criteria is cancelled.
+func (s *CancelOrdersService) SetTradeBase(tradeBase string) *CancelOrdersService {
+	s.params["trade_base"] = tradeBase
 	return s
 }
 
@@ -578,6 +595,7 @@ type Order struct {
 	UpdateTimeMs       time.Time       `json:"update_time_ms,format:unixmilli"`
 	Status             OrderStatus     `json:"status"`
 	CurrencyPair       string          `json:"currency_pair"`
+	TradeBase          string          `json:"trade_base"`
 	TradeQuote         string          `json:"trade_quote"`
 	Type               OrderType       `json:"type"`
 	Account            Account         `json:"account"`
@@ -642,6 +660,7 @@ type BatchOrderResult struct {
 	UpdateTimeMs       time.Time       `json:"update_time_ms,format:unixmilli"`
 	Status             OrderStatus     `json:"status"`
 	CurrencyPair       string          `json:"currency_pair"`
+	TradeBase          string          `json:"trade_base"`
 	TradeQuote         string          `json:"trade_quote"`
 	Type               OrderType       `json:"type"`
 	Account            Account         `json:"account"`
@@ -686,6 +705,7 @@ type CrossLiquidateOrder struct {
 	UpdateTimeMs       time.Time       `json:"update_time_ms,format:unixmilli"`
 	Status             OrderStatus     `json:"status"`
 	CurrencyPair       string          `json:"currency_pair"`
+	TradeBase          string          `json:"trade_base"`
 	TradeQuote         string          `json:"trade_quote"`
 	Type               OrderType       `json:"type"`
 	Account            Account         `json:"account"`
