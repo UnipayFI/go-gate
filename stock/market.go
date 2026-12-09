@@ -111,6 +111,7 @@ type StockSymbol struct {
 	LongBorrowingRate      decimal.Decimal   `json:"long_borrowing_rate"`
 	ShortBorrowingRate     decimal.Decimal   `json:"short_borrowing_rate"`
 	MinOrderAmount         decimal.Decimal   `json:"min_order_amount"`
+	ISIN                   string            `json:"isin"`
 }
 
 // StockSymbolDesc is one localized symbol description.
@@ -216,6 +217,7 @@ type StockSymbolDetail struct {
 	LongBorrowingRate      decimal.Decimal   `json:"long_borrowing_rate"`
 	ShortBorrowingRate     decimal.Decimal   `json:"short_borrowing_rate"`
 	MinOrderAmount         decimal.Decimal   `json:"min_order_amount"`
+	ISIN                   string            `json:"isin"`
 }
 
 // GetOrderBookService -- GET /api/v4/stock/market/{symbol}/orderbook (public)
