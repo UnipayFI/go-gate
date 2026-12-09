@@ -128,3 +128,23 @@ func TestTradeBaseFields(t *testing.T) {
 		t.Errorf("cancelSvc.params[trade_base]=%q, want AAPLX", cancelSvc.params["trade_base"])
 	}
 }
+
+func TestTokenizedSecurityInfoISIN(t *testing.T) {
+	var cur Currency
+	if err := common.JSONUnmarshal([]byte(`{
+		"currency": "AAPLX",
+		"tokenized_security_info": {
+			"underlying": "AAPL",
+			"current_multiplier": "2",
+			"isin": "US0378331005",
+			"token_isin": "CH1234567890"
+		}
+	}`), &cur); err != nil {
+		t.Fatal(err)
+	}
+	info := cur.TokenizedSecurityInfo
+	if info.Underlying != "AAPL" || info.CurrentMultiplier != "2" ||
+		info.ISIN != "US0378331005" || info.TokenISIN != "CH1234567890" {
+		t.Errorf("unexpected tokenized_security_info: %+v", info)
+	}
+}

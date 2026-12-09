@@ -68,10 +68,13 @@ type Currency struct {
 
 // TokenizedSecurityInfo carries metadata for a tokenized stock currency.
 // CurrentMultiplier is populated only for stock tokens that have undergone a
-// split (e.g. "2" for a 2-for-1 split).
+// split (e.g. "2" for a 2-for-1 split). ISIN is the underlying stock's ISIN
+// and TokenISIN is the stock token's ISIN.
 type TokenizedSecurityInfo struct {
 	Underlying        string `json:"underlying"`
 	CurrentMultiplier string `json:"current_multiplier"`
+	ISIN              string `json:"isin"`
+	TokenISIN         string `json:"token_isin"`
 }
 
 // SpotCurrencyChain is one blockchain a currency can be deposited/withdrawn on.
