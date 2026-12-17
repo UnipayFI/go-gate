@@ -546,6 +546,198 @@ func TestCrossex(t *testing.T) {
 		testutil.AssertCovers(t, "crossex/coin_discount_rate", raw, got)
 	})
 
+	t.Run("QueryPredictionSymbols", func(t *testing.T) {
+		c := testClient(t)
+		cx := testutil.Ctx(t)
+		if err := c.SyncServerTime(cx); err != nil {
+			t.Fatalf("sync time: %v", err)
+		}
+		got, err := c.NewQueryPredictionSymbolsService().Do(cx)
+		if err != nil {
+			if testutil.Tolerable(t, "crossex/prediction/rule/symbols", err) {
+				return
+			}
+			t.Fatalf("query prediction symbols: %v", err)
+		}
+		t.Logf("prediction symbols=%d", len(got))
+		if len(got) == 0 {
+			t.Skip("no prediction symbols")
+		}
+		raw := testutil.FetchRawGet(t, c, cx, "/api/v4/crossex/prediction/rule/symbols", map[string]string{}, true)
+		testutil.AssertCovers(t, "crossex/prediction/rule/symbols", raw, got)
+	})
+
+	t.Run("GetFundAccount", func(t *testing.T) {
+		c := testClient(t)
+		cx := testutil.Ctx(t)
+		if err := c.SyncServerTime(cx); err != nil {
+			t.Fatalf("sync time: %v", err)
+		}
+		got, err := c.NewGetFundAccountService().Do(cx)
+		if err != nil {
+			if testutil.Tolerable(t, "crossex/fund_accounts", err) {
+				return
+			}
+			t.Fatalf("get fund account: %v", err)
+		}
+		t.Logf("fund account: %+v", got)
+		raw := testutil.FetchRawGet(t, c, cx, "/api/v4/crossex/fund_accounts", nil, true)
+		testutil.AssertCovers(t, "crossex/fund_accounts", raw, got)
+	})
+
+	t.Run("ListFundAccountBook", func(t *testing.T) {
+		c := testClient(t)
+		cx := testutil.Ctx(t)
+		if err := c.SyncServerTime(cx); err != nil {
+			t.Fatalf("sync time: %v", err)
+		}
+		got, err := c.NewListFundAccountBookService().SetLimit(2).Do(cx)
+		if err != nil {
+			if testutil.Tolerable(t, "crossex/fund_account_book", err) {
+				return
+			}
+			t.Fatalf("list fund account book: %v", err)
+		}
+		t.Logf("fund account book=%d", len(got))
+		if len(got) == 0 {
+			t.Log("no fund account book records")
+			return
+		}
+		raw := testutil.FetchRawGet(t, c, cx, "/api/v4/crossex/fund_account_book",
+			map[string]string{"limit": "2"}, true)
+		testutil.AssertCovers(t, "crossex/fund_account_book", raw, got)
+	})
+
+	t.Run("GetPredictionOrder", func(t *testing.T) {
+		c := testClient(t)
+		cx := testutil.Ctx(t)
+		if err := c.SyncServerTime(cx); err != nil {
+			t.Fatalf("sync time: %v", err)
+		}
+		got, err := c.NewGetPredictionOrderService("0").Do(cx)
+		if err != nil {
+			if testutil.Tolerable(t, "crossex/prediction/orders/{order_id}", err) {
+				return
+			}
+			t.Fatalf("get prediction order: %v", err)
+		}
+		raw := testutil.FetchRawGet(t, c, cx, "/api/v4/crossex/prediction/orders/0", nil, true)
+		testutil.AssertCovers(t, "crossex/prediction/orders/{order_id}", raw, got)
+	})
+
+	t.Run("ListPredictionOpenOrders", func(t *testing.T) {
+		c := testClient(t)
+		cx := testutil.Ctx(t)
+		if err := c.SyncServerTime(cx); err != nil {
+			t.Fatalf("sync time: %v", err)
+		}
+		got, err := c.NewListPredictionOpenOrdersService().Do(cx)
+		if err != nil {
+			if testutil.Tolerable(t, "crossex/prediction/open_orders", err) {
+				return
+			}
+			t.Fatalf("list prediction open orders: %v", err)
+		}
+		t.Logf("prediction open orders=%d", len(got))
+		if len(got) == 0 {
+			t.Log("no prediction open orders")
+			return
+		}
+		raw := testutil.FetchRawGet(t, c, cx, "/api/v4/crossex/prediction/open_orders", map[string]string{}, true)
+		testutil.AssertCovers(t, "crossex/prediction/open_orders", raw, got)
+	})
+
+	t.Run("ListPredictionHistoryOrders", func(t *testing.T) {
+		c := testClient(t)
+		cx := testutil.Ctx(t)
+		if err := c.SyncServerTime(cx); err != nil {
+			t.Fatalf("sync time: %v", err)
+		}
+		got, err := c.NewListPredictionHistoryOrdersService().SetLimit(2).Do(cx)
+		if err != nil {
+			if testutil.Tolerable(t, "crossex/prediction/history_orders", err) {
+				return
+			}
+			t.Fatalf("list prediction history orders: %v", err)
+		}
+		t.Logf("prediction history orders=%d", len(got))
+		if len(got) == 0 {
+			t.Log("no prediction history orders")
+			return
+		}
+		raw := testutil.FetchRawGet(t, c, cx, "/api/v4/crossex/prediction/history_orders",
+			map[string]string{"limit": "2"}, true)
+		testutil.AssertCovers(t, "crossex/prediction/history_orders", raw, got)
+	})
+
+	t.Run("ListPredictionHistoryTrades", func(t *testing.T) {
+		c := testClient(t)
+		cx := testutil.Ctx(t)
+		if err := c.SyncServerTime(cx); err != nil {
+			t.Fatalf("sync time: %v", err)
+		}
+		got, err := c.NewListPredictionHistoryTradesService().SetLimit(2).Do(cx)
+		if err != nil {
+			if testutil.Tolerable(t, "crossex/prediction/history_trades", err) {
+				return
+			}
+			t.Fatalf("list prediction history trades: %v", err)
+		}
+		t.Logf("prediction history trades=%d", len(got))
+		if len(got) == 0 {
+			t.Log("no prediction history trades")
+			return
+		}
+		raw := testutil.FetchRawGet(t, c, cx, "/api/v4/crossex/prediction/history_trades",
+			map[string]string{"limit": "2"}, true)
+		testutil.AssertCovers(t, "crossex/prediction/history_trades", raw, got)
+	})
+
+	t.Run("ListPredictionPositions", func(t *testing.T) {
+		c := testClient(t)
+		cx := testutil.Ctx(t)
+		if err := c.SyncServerTime(cx); err != nil {
+			t.Fatalf("sync time: %v", err)
+		}
+		got, err := c.NewListPredictionPositionsService().Do(cx)
+		if err != nil {
+			if testutil.Tolerable(t, "crossex/prediction/positions", err) {
+				return
+			}
+			t.Fatalf("list prediction positions: %v", err)
+		}
+		t.Logf("prediction positions=%d", len(got))
+		if len(got) == 0 {
+			t.Log("no prediction positions")
+			return
+		}
+		raw := testutil.FetchRawGet(t, c, cx, "/api/v4/crossex/prediction/positions", map[string]string{}, true)
+		testutil.AssertCovers(t, "crossex/prediction/positions", raw, got)
+	})
+
+	t.Run("ListPredictionHistoryPositions", func(t *testing.T) {
+		c := testClient(t)
+		cx := testutil.Ctx(t)
+		if err := c.SyncServerTime(cx); err != nil {
+			t.Fatalf("sync time: %v", err)
+		}
+		got, err := c.NewListPredictionHistoryPositionsService().SetLimit(2).Do(cx)
+		if err != nil {
+			if testutil.Tolerable(t, "crossex/prediction/history_positions", err) {
+				return
+			}
+			t.Fatalf("list prediction history positions: %v", err)
+		}
+		t.Logf("prediction history positions=%d", len(got))
+		if len(got) == 0 {
+			t.Log("no prediction history positions")
+			return
+		}
+		raw := testutil.FetchRawGet(t, c, cx, "/api/v4/crossex/prediction/history_positions",
+			map[string]string{"limit": "2"}, true)
+		testutil.AssertCovers(t, "crossex/prediction/history_positions", raw, got)
+	})
+
 	// ---- Write endpoints -------------------------------------------------
 	// Gated behind GATE_TEST_WRITE and exercised with tiny/likely-rejected
 	// parameters so they never place a real order/transfer; any error is a pass.
@@ -761,5 +953,43 @@ func TestCrossex(t *testing.T) {
 			return
 		}
 		t.Log("close position accepted")
+	})
+
+	t.Run("CreatePredictionOrder", func(t *testing.T) {
+		if !testutil.WriteEnabled() {
+			t.Skip("write disabled; set GATE_TEST_WRITE=1 to run")
+		}
+		c := testClient(t)
+		cx := testutil.Ctx(t)
+		if err := c.SyncServerTime(cx); err != nil {
+			t.Fatalf("sync time: %v", err)
+		}
+		_, err := c.NewCreatePredictionOrderService("POLYMARKET_0", "YES", "BUY", "GTC").
+			SetType("LIMIT").
+			SetQty(decimal.NewFromInt(1)).
+			SetPrice(decimal.RequireFromString("0.01")).
+			Do(cx)
+		if err != nil {
+			t.Logf("create prediction order: %v (tolerable)", err)
+			return
+		}
+		t.Log("create prediction order accepted")
+	})
+
+	t.Run("CancelPredictionOrder", func(t *testing.T) {
+		if !testutil.WriteEnabled() {
+			t.Skip("write disabled; set GATE_TEST_WRITE=1 to run")
+		}
+		c := testClient(t)
+		cx := testutil.Ctx(t)
+		if err := c.SyncServerTime(cx); err != nil {
+			t.Fatalf("sync time: %v", err)
+		}
+		_, err := c.NewCancelPredictionOrderService("0").Do(cx)
+		if err != nil {
+			t.Logf("cancel prediction order: %v (tolerable)", err)
+			return
+		}
+		t.Log("cancel prediction order accepted")
 	})
 }

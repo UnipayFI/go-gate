@@ -190,3 +190,115 @@ type CrossexAccountBookRecord struct {
 	Balance       decimal.Decimal `json:"balance"`
 	CreateTime    time.Time       `json:"create_time,string,format:unixmilli"`
 }
+
+// GetFundAccountService -- GET /api/v4/crossex/fund_accounts (private)
+//
+// Returns the total and available balances for each currency in the
+// cross-exchange prediction market fund account. Rate limit: 200 requests per
+// 10 seconds.
+type GetFundAccountService struct {
+	c *CrossexClient
+}
+
+func (c *CrossexClient) NewGetFundAccountService() *GetFundAccountService {
+	return &GetFundAccountService{c: c}
+}
+
+func (s *GetFundAccountService) Do(ctx context.Context) (*CrossexFundAccount, error) {
+	req := request.Get(ctx, s.c, "/api/v4/crossex/fund_accounts").WithSign()
+	return request.Do[CrossexFundAccount](req)
+}
+
+// CrossexFundAccount is the prediction market fund account summary and its
+// per-currency balances. create_time and update_time are millisecond Unix
+// timestamps.
+type CrossexFundAccount struct {
+	UserID     int64              `json:"user_id"`
+	Assets     []CrossexFundAsset `json:"assets"`
+	CreateTime time.Time          `json:"create_time,format:unixmilli"`
+	UpdateTime time.Time          `json:"update_time,format:unixmilli"`
+}
+
+// CrossexFundAsset is a per-currency balance within the prediction market fund
+// account.
+type CrossexFundAsset struct {
+	UserID           int64           `json:"user_id"`
+	Coin             string          `json:"coin"`
+	AvailableBalance decimal.Decimal `json:"available_balance"`
+	Balance          decimal.Decimal `json:"balance"`
+}
+
+// ListFundAccountBookService -- GET /api/v4/crossex/fund_account_book (private)
+//
+// Returns the prediction market fund account's asset-change (bill) entries,
+// sorted by creation time newest first. The earliest allowed time is
+// 2025-01-01 00:00:00 UTC. Rate limit: 200 requests per 10 seconds.
+type ListFundAccountBookService struct {
+	c      *CrossexClient
+	params map[string]string
+}
+
+func (c *CrossexClient) NewListFundAccountBookService() *ListFundAccountBookService {
+	return &ListFundAccountBookService{c: c, params: map[string]string{}}
+}
+
+// SetCoin narrows the result to a single currency (e.g. USDC).
+func (s *ListFundAccountBookService) SetCoin(coin string) *ListFundAccountBookService {
+	s.params["coin"] = coin
+	return s
+}
+
+// SetStatementType filters by entry type (TRANSFER_IN, TRANSFER_OUT,
+// TRANSACTION, TRADING_FEE or OTHER).
+func (s *ListFundAccountBookService) SetStatementType(statementType string) *ListFundAccountBookService {
+	s.params["statement_type"] = statementType
+	return s
+}
+
+// SetFrom sets the inclusive start time (millisecond precision).
+func (s *ListFundAccountBookService) SetFrom(from time.Time) *ListFundAccountBookService {
+	s.params["from"] = strconv.FormatInt(from.UnixMilli(), 10)
+	return s
+}
+
+// SetTo sets the inclusive end time (millisecond precision).
+func (s *ListFundAccountBookService) SetTo(to time.Time) *ListFundAccountBookService {
+	s.params["to"] = strconv.FormatInt(to.UnixMilli(), 10)
+	return s
+}
+
+// SetPage selects the result page, starting from 1.
+func (s *ListFundAccountBookService) SetPage(page int) *ListFundAccountBookService {
+	s.params["page"] = strconv.Itoa(page)
+	return s
+}
+
+// SetLimit caps the number of records returned per page.
+func (s *ListFundAccountBookService) SetLimit(limit int) *ListFundAccountBookService {
+	s.params["limit"] = strconv.Itoa(limit)
+	return s
+}
+
+func (s *ListFundAccountBookService) Do(ctx context.Context) ([]CrossexFundAccountBookRecord, error) {
+	req := request.Get(ctx, s.c, "/api/v4/crossex/fund_account_book", s.params).WithSign()
+	resp, err := request.Do[[]CrossexFundAccountBookRecord](req)
+	if err != nil {
+		return nil, err
+	}
+	return *resp, nil
+}
+
+// CrossexFundAccountBookRecord is one prediction market fund account entry.
+// create_time is a millisecond Unix timestamp.
+type CrossexFundAccountBookRecord struct {
+	UserID        int64           `json:"user_id"`
+	ID            string          `json:"id"`
+	BusinessID    string          `json:"business_id"`
+	Coin          string          `json:"coin"`
+	Symbol        string          `json:"symbol"`
+	StatementType string          `json:"statement_type"`
+	ExchangeType  string          `json:"exchange_type"`
+	Balance       decimal.Decimal `json:"balance"`
+	Change        decimal.Decimal `json:"change"`
+	CreateTime    time.Time       `json:"create_time,format:unixmilli"`
+}
